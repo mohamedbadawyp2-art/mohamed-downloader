@@ -29,6 +29,9 @@ namespace MohamedDownloader
         private readonly List<HttpWebRequest> _activeRequests = new List<HttpWebRequest>();
         private int _connCounter;
         private long _atomicDoneBytes;
+        private volatile int _targetConns;
+        private int _bestConnCount;
+        private long _bestObservedSpeed;
 
         static HttpTurboDownloadTask()
         {
@@ -251,7 +254,10 @@ namespace MohamedDownloader
                     catch { }
                 }
 
-                int maxConns = Math.Max(1, Math.Min(64, _item.Connections > 0 ? _item.Connections : 32));
+                int maxConns = Math.Max(1, Math.Min(64, _item.Connections > 0 ? _item.Connections : 64));
+                _targetConns = Math.Min(maxConns, 16);
+                _bestConnCount = _targetConns;
+                _bestObservedSpeed = 0;
                 if (!loadedState)
                 {
                     _item.Segments = new List<SegmentState>();
@@ -312,7 +318,25 @@ namespace MohamedDownloader
                     else
                         _item.EtaSeconds = -1;
 
-                    if (++tickCount % 8 == 0) SaveCheckpoint();
+                    if (++tickCount % 5 == 0 && _item.Resumable && maxConns > 4)
+                    {
+                        // Adaptive Optimal-Connection Controller: ramp up while speed improves, fall back to best count if throttled
+                        long curSpd = _item.Speed;
+                        int curTarget = _targetConns;
+                        if (curSpd > _bestObservedSpeed)
+                        {
+                            _bestObservedSpeed = curSpd;
+                            _bestConnCount = curTarget;
+                            if (curTarget < maxConns)
+                                _targetConns = Math.Min(maxConns, curTarget * 2);
+                        }
+                        else if (_bestObservedSpeed > 0 && curSpd < (long)(_bestObservedSpeed * 0.78) && curTarget > _bestConnCount)
+                        {
+                            _targetConns = _bestConnCount;
+                        }
+                    }
+
+                    if (tickCount % 8 == 0) SaveCheckpoint();
                     _onUpdate(false);
                 }, null, 200, 200);
 
@@ -484,10 +508,23 @@ namespace MohamedDownloader
 
             for (int w = 0; w < maxConns; w++)
             {
+                int workerIdx = w;
                 workers.Add(Task.Run(() =>
                 {
                     while (!_aborted && fatal == null)
                     {
+                        if (workerIdx >= _targetConns)
+                        {
+                            // Wait briefly in case adaptive controller ramps up, or exit if all work done
+                            bool anyRem;
+                            lock (_segLock)
+                            {
+                                anyRem = _item.Segments.Exists(s => !s.Active && ((s.End - s.Start + 1) - s.Done) > 0);
+                            }
+                            if (!anyRem) break;
+                            Thread.Sleep(150);
+                            continue;
+                        }
                         SegmentState seg = PickOrStealSegment();
                         if (seg == null) break;
                         try
