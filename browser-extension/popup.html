@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin: 0; width: 340px; background: #090e1a; color: #f1f5f9; font: 13px "Segoe UI", system-ui, sans-serif; }
+    header { display: flex; align-items: center; gap: 10px; padding: 13px 15px; border-bottom: 1px solid rgba(148,163,184,.15); }
+    .logo { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg,#38bdf8,#6366f1); display: grid; place-items: center; font-weight: 900; color: #041019; }
+    .st { margin-left: auto; font-size: 11.5px; color: #94a3b8; }
+    main { padding: 12px 15px; }
+    .btn { width: 100%; height: 36px; border-radius: 8px; border: 1px solid rgba(148,163,184,.2); background: #11192b; color: #f1f5f9; font: inherit; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+    .btn.pri { background: linear-gradient(135deg,#38bdf8,#6366f1); color: #041019; border: none; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #11192b; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid rgba(148,163,184,.12); font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">M</div>
+    <b>Mohamed Downloader</b>
+    <span class="st" id="stTxt">Checking...</span>
+  </header>
+  <main>
+    <button class="btn pri" id="btnVid">⬇ Download Video / Audio from Page</button>
+    <div id="mediaList" style="margin:8px 0"></div>
+    <div class="row"><span>Auto-capture browser downloads</span><input type="checkbox" id="chkCap" checked></div>
+    <div class="row"><span>Capture Magnet links</span><input type="checkbox" id="chkMag" checked></div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+﻿dist/
+*.mdpart
+*.mdstate
+MohamedDownloader.exe
+MohamedDownloader-2.0-Setup.exe
+latest.json

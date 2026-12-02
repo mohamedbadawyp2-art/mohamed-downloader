@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Mohamed Downloader",
+  "version": "2.0",
+  "description": "Send downloads, 4K/8K videos, streams, and magnet links directly to Mohamed Downloader native desktop app.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8qlmflp5HSw1CNbeFV02V1gnlqO3ZVj3iECyv2UhcLCGpqG3M7WJSM2ZfqvUTdi5lQindd8wUO7hmJ7ggeXA8nIHqnFNuVw8ysTP0IGLHmzL+wVvnxsbu3Dd3iwEIeF7JFw3skVl34vvs8d+sASk1K2O2ABYMc4WRK1f5RTBlnPK7R/K7JFdzPLUsk7Aow+DL2ryc3VlTFOK0ALu3/0qs2wql0nipvZrjN9tVWOIrGswVo/SBFy0AjdkbqSDFZQpTTr+FkwKy+ansjbe2aq7EDZusy1AoqmS8Wjz5B+U/P09MDUGgoEIaYRmeqbIU3alhzsG/zsULXdDa1H3XWa9+wIDAQAB",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Mohamed Downloader",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "alarms",
+    "contextMenus",
+    "downloads",
+    "cookies",
+    "nativeMessaging",
+    "storage",
+    "webRequest",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["magnet.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}
