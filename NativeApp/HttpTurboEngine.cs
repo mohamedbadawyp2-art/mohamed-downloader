@@ -25,16 +25,18 @@ namespace MohamedDownloader
         private readonly Func<long> _getSpeedLimitBytes;
         private readonly Action<bool> _onUpdate;
         private readonly object _segLock = new object();
-        private readonly object _fileLock = new object();
         private volatile bool _aborted;
-        private FileStream _fs;
         private readonly List<HttpWebRequest> _activeRequests = new List<HttpWebRequest>();
         private int _connCounter;
+        private long _atomicDoneBytes;
 
         static HttpTurboDownloadTask()
         {
+            ThreadPool.SetMinThreads(128, 128);
             ServicePointManager.DefaultConnectionLimit = 512;
             ServicePointManager.Expect100Continue = false;
+            ServicePointManager.UseNagleAlgorithm = false;
+            ServicePointManager.CheckCertificateRevocationList = false;
             try
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)3072 | (SecurityProtocolType)12288;
@@ -271,14 +273,17 @@ namespace MohamedDownloader
                 }
 
                 RecalculateDone();
-                FileMode mode = (loadedState && File.Exists(PartPath)) ? FileMode.OpenOrCreate : FileMode.Create;
-                _fs = new FileStream(PartPath, mode, FileAccess.Write, FileShare.ReadWrite);
-                if (!loadedState && _item.TotalSize > 0)
+                Interlocked.Exchange(ref _atomicDoneBytes, _item.DoneBytes);
+                // Pre-allocate file size cleanly so parallel FileStreams write lock-free to disjoint byte ranges
+                using (var initFs = new FileStream(PartPath, (loadedState && File.Exists(PartPath)) ? FileMode.OpenOrCreate : FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
                 {
-                    try { _fs.SetLength(_item.TotalSize); } catch { }
+                    if (!loadedState && _item.TotalSize > 0)
+                    {
+                        try { initFs.SetLength(_item.TotalSize); } catch { }
+                    }
                 }
 
-                long lastBytes = _item.DoneBytes;
+                long lastBytes = Interlocked.Read(ref _atomicDoneBytes);
                 long lastMs = FormatUtil.NowMs();
                 var window = new Queue<double>();
                 int tickCount = 0;
@@ -288,13 +293,14 @@ namespace MohamedDownloader
                     if (_aborted) return;
                     long now = FormatUtil.NowMs();
                     double dt = Math.Max(0.1, (now - lastMs) / 1000.0);
-                    long cur = _item.DoneBytes;
+                    long cur = Interlocked.Read(ref _atomicDoneBytes);
+                    _item.DoneBytes = cur;
                     double inst = Math.Max(0, (cur - lastBytes) / dt);
                     lastBytes = cur;
                     lastMs = now;
 
                     window.Enqueue(inst);
-                    while (window.Count > 6) window.Dequeue();
+                    while (window.Count > 5) window.Dequeue();
                     double sum = 0;
                     foreach (double v in window) sum += v;
                     _item.Speed = (long)(sum / window.Count);
@@ -308,7 +314,7 @@ namespace MohamedDownloader
 
                     if (++tickCount % 8 == 0) SaveCheckpoint();
                     _onUpdate(false);
-                }, null, 250, 250);
+                }, null, 200, 200);
 
                 if (_item.Resumable && _item.TotalSize > 0)
                     RunParallelPool(maxConns);
@@ -316,7 +322,6 @@ namespace MohamedDownloader
                     DownloadSingleStream();
 
                 if (metricsTimer != null) { metricsTimer.Dispose(); metricsTimer = null; }
-                CloseFile();
                 if (_aborted) return;
 
                 if (File.Exists(_item.FilePath))
@@ -385,14 +390,7 @@ namespace MohamedDownloader
 
         private void CloseFile()
         {
-            lock (_fileLock)
-            {
-                if (_fs != null)
-                {
-                    try { _fs.Flush(); _fs.Close(); _fs.Dispose(); } catch { }
-                    _fs = null;
-                }
-            }
+            // Each worker manages its own FileStream with FileShare.ReadWrite
         }
 
         public void Pause()
@@ -533,6 +531,7 @@ namespace MohamedDownloader
                     req = (HttpWebRequest)WebRequest.Create(_item.FinalUrl ?? _item.Url);
                     req.Method = "GET";
                     req.AllowAutoRedirect = true;
+                    req.AllowReadStreamBuffering = false;
                     req.AutomaticDecompression = DecompressionMethods.None;
                     // Dedicated ConnectionGroupName forces an independent TCP connection per segment!
                     req.ConnectionGroupName = "md_seg_" + _item.Id + "_" + Interlocked.Increment(ref _connCounter);
@@ -550,20 +549,21 @@ namespace MohamedDownloader
 
                     lock (_activeRequests) { _activeRequests.Add(req); }
 
+                    using (var segFs = new FileStream(PartPath, FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 262144))
                     using (var resp = (HttpWebResponse)req.GetResponse())
                     using (var rs = resp.GetResponseStream())
                     {
-                        byte[] buf = new byte[32768];
+                        segFs.Position = startByte;
+                        byte[] buf = new byte[262144];
                         int n;
                         while (!_aborted && (n = rs.Read(buf, 0, buf.Length)) > 0)
                         {
                             int toWrite;
-                            long offset;
                             bool finishedSeg = false;
                             lock (_segLock)
                             {
-                                offset = seg.Start + seg.Done;
-                                long allowed = (seg.End - offset) + 1;
+                                long curPos = seg.Start + seg.Done;
+                                long allowed = (seg.End - curPos) + 1;
                                 if (allowed <= 0)
                                 {
                                     seg.Active = false;
@@ -578,15 +578,8 @@ namespace MohamedDownloader
                                 }
                             }
 
-                            lock (_fileLock)
-                            {
-                                if (_fs == null) break;
-                                _fs.Position = offset;
-                                _fs.Write(buf, 0, toWrite);
-                            }
-
-                            Interlocked.Add(ref _DoneAtomicPlaceholder, 0);
-                            RecalculateDone();
+                            segFs.Write(buf, 0, toWrite);
+                            Interlocked.Add(ref _atomicDoneBytes, toWrite);
 
                             long limit = _getSpeedLimitBytes();
                             if (limit > 0 && _item.Speed > limit)
@@ -631,31 +624,29 @@ namespace MohamedDownloader
             }
         }
 
-        private long _DoneAtomicPlaceholder;
-
         private void DownloadSingleStream()
         {
             var req = (HttpWebRequest)WebRequest.Create(_item.FinalUrl ?? _item.Url);
             req.Method = "GET";
+            req.AllowAutoRedirect = true;
+            req.AllowReadStreamBuffering = false;
+            req.AutomaticDecompression = DecompressionMethods.None;
             req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36";
             lock (_activeRequests) { _activeRequests.Add(req); }
             try
             {
+                using (var segFs = new FileStream(PartPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite, 262144))
                 using (var resp = (HttpWebResponse)req.GetResponse())
                 using (var rs = resp.GetResponseStream())
                 {
-                    byte[] buf = new byte[32768];
+                    byte[] buf = new byte[262144];
                     int n;
                     long pos = 0;
                     while (!_aborted && (n = rs.Read(buf, 0, buf.Length)) > 0)
                     {
-                        lock (_fileLock)
-                        {
-                            if (_fs == null) break;
-                            _fs.Position = pos;
-                            _fs.Write(buf, 0, n);
-                        }
+                        segFs.Write(buf, 0, n);
                         pos += n;
+                        Interlocked.Exchange(ref _atomicDoneBytes, pos);
                         _item.DoneBytes = pos;
                         if (_item.Segments.Count > 0) _item.Segments[0].Done = pos;
                     }

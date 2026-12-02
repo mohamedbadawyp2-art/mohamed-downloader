@@ -122,7 +122,7 @@ namespace MohamedDownloader
             IconStyle = "liquid";
             DefaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
             CategoryFolders = false;
-            DefaultConnections = 32;
+            DefaultConnections = 64;
             MaxConcurrent = 4;
             SpeedLimitKb = 0;
             SeedTorrents = false;
