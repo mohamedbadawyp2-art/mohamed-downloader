@@ -32,7 +32,7 @@ namespace MohamedDownloader
     public static class UiTheme
     {
         public static ThemePalette Current { get; private set; }
-        public static string Lang = "ar";
+        public static string Lang = "en";
 
         static UiTheme()
         {

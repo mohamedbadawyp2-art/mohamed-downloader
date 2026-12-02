@@ -13,6 +13,7 @@ Write-Output "1. Compiling pure native WPF MohamedDownloader.exe..."
 $appOut = Join-Path $distDir "MohamedDownloader.exe"
 & $csc /nologo /target:winexe /optimize+ `
     "/win32icon:$icoPath" `
+    "/win32manifest:$proj\NativeApp\app.manifest" `
     "/out:$appOut" `
     "/r:$wpfDir\PresentationFramework.dll" `
     "/r:$wpfDir\PresentationCore.dll" `
@@ -37,6 +38,14 @@ if ($LASTEXITCODE -ne 0) { throw "MohamedDownloader.exe compilation failed!" }
 Copy-Item $icoPath (Join-Path $distDir "app.ico") -Force
 Copy-Item $appOut (Join-Path $proj "MohamedDownloader.exe") -Force
 Copy-Item -Recurse -Force (Join-Path $proj "browser-extension") (Join-Path $distDir "browser-extension")
+
+# Generate Microsoft Store Assets
+$storeAssets = Join-Path $proj "StorePackage\Assets"
+New-Item -ItemType Directory -Force -Path $storeAssets | Out-Null
+Copy-Item (Join-Path $proj "browser-extension\icon48.png") (Join-Path $storeAssets "Square44x44Logo.png") -Force
+Copy-Item (Join-Path $proj "browser-extension\icon128.png") (Join-Path $storeAssets "Square150x150Logo.png") -Force
+Copy-Item (Join-Path $proj "browser-extension\icon128.png") (Join-Path $storeAssets "StoreLogo.png") -Force
+Copy-Item (Join-Path $proj "browser-extension\icon128.png") (Join-Path $storeAssets "Wide310x150Logo.png") -Force
 
 Write-Output "2. Compiling Uninstall.exe..."
 $uninstOut = Join-Path $distDir "Uninstall.exe"

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mohamed Downloader — Ultra-Fast Native Windows Download Manager</title>
+  <meta name="description" content="Download files up to 64x faster, grab 4K/8K videos with Clip Trimmer & SponsorBlock, and download torrents natively on Windows 10/11.">
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg2: #0d1322;
+      --card: rgba(17, 25, 42, 0.85);
+      --stroke: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --text2: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #6366f1;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, rgba(56,189,248,.14), transparent 45%),
+                  radial-gradient(circle at 80% 10%, rgba(99,102,241,.14), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--stroke);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 18px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 20px;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, .35);
+    }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { color: var(--text2); text-decoration: none; font-weight: 600; font-size: 14px; transition: .15s; }
+    .nav-links a:hover { color: var(--accent); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 11px; text-decoration: none; font-weight: 700; font-size: 15px;
+      border: 1px solid var(--stroke); background: var(--card); color: var(--text); transition: .18s;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #03111c; border-color: transparent;
+      box-shadow: 0 12px 32px rgba(56, 189, 248, .28);
+    }
+    .hero { text-align: center; padding: 78px 0 56px; }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 99px;
+      background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.3);
+      color: var(--accent); font-size: 13px; font-weight: 700; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 5.5vw, 58px); line-height: 1.1; margin: 0 0 18px;
+      letter-spacing: -1px; font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 30%, #7dd3fc 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { max-width: 680px; margin: 0 auto 30px; font-size: 18px; color: var(--text2); }
+    .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .meta-note { margin-top: 14px; font-size: 13px; color: var(--text2); }
+
+    /* Mockup Window */
+    .mockup {
+      margin: 48px auto 0; max-width: 960px; border-radius: 16px;
+      background: #111318; border: 1px solid rgba(56,189,248,.28);
+      box-shadow: 0 30px 90px rgba(0,0,0,.65); overflow: hidden; text-align: left;
+    }
+    .mock-bar {
+      display: flex; align-items: center; gap: 8px; padding: 12px 16px;
+      background: #0b0d12; border-bottom: 1px solid var(--stroke); font-size: 12.5px; color: var(--text2);
+    }
+    .mock-body { display: grid; grid-template-columns: 220px 1fr; min-height: 290px; }
+    .mock-side { background: #0e1118; border-right: 1px solid var(--stroke); padding: 14px; }
+    .mock-nav { padding: 8px 10px; border-radius: 7px; font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+    .mock-nav.on { background: rgba(56,189,248,.14); color: #fff; font-weight: 700; }
+    .mock-main { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .mock-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      background: #1a1e29; border: 1px solid var(--stroke); border-radius: 10px; padding: 12px 14px;
+    }
+    .mock-prog { height: 5px; width: 220px; background: rgba(148,163,184,.18); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .mock-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+
+    .section { padding: 64px 0; }
+    .section-title { text-align: center; font-size: 32px; font-weight: 800; margin: 0 0 10px; }
+    .section-sub { text-align: center; color: var(--text2); max-width: 600px; margin: 0 auto 38px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--stroke); border-radius: 14px; padding: 22px;
+      transition: .18s;
+    }
+    .card:hover { border-color: rgba(56,189,248,.4); transform: translateY(-3px); }
+    .card-icon { font-size: 28px; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; color: var(--text2); font-size: 14px; }
+
+    .steps-box {
+      background: var(--bg2); border: 1px solid var(--stroke); border-radius: 16px; padding: 28px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;
+    }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #03111c;
+      font-weight: 900; display: grid; place-items: center; margin-bottom: 10px;
+    }
+
+    footer {
+      border-top: 1px solid var(--stroke); padding: 28px 0; text-align: center;
+      color: var(--text2); font-size: 13.5px; margin-top: 40px;
+    }
+    @media (max-width: 720px) { .mock-body { grid-template-columns: 1fr; } .mock-side { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand"><div class="logo">M</div><span>Mohamed Downloader</span></a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#extension">Browser Extension</a>
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader" target="_blank">GitHub</a>
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader-2.0-Setup.exe" class="btn primary" style="padding:8px 16px;font-size:13.5px">⬇ Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill-badge">⚡ Native Windows 10 / 11 Desktop App · Version 2.1</div>
+      <h1>Download Everything at<br>64x Maximum Speed.</h1>
+      <p>A 100% native Windows desktop download manager with a 64-connection dynamic engine, 4K/8K YouTube &amp; social video downloader with Clip Trimmer + SponsorBlock, FFmpeg Media Studio, and BitTorrent support.</p>
+      <div class="cta-row">
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader-2.0-Setup.exe" class="btn primary">⬇ Download Setup (.exe) — Free</a>
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader.exe" class="btn">📦 Portable .exe</a>
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader" class="btn" target="_blank">⭐ Source on GitHub</a>
+      </div>
+      <div class="meta-note">Windows 10 &amp; 11 (x64) · No admin rights required · SHA-256 verified components · Microsoft Store Ready</div>
+
+      <div class="mockup">
+        <div class="mock-bar">
+          <div class="logo" style="width:20px;height:20px;font-size:11px;border-radius:5px">M</div>
+          <b>Mohamed Downloader 2.1</b> · Native DirectX WPF Engine
+        </div>
+        <div class="mock-body">
+          <div class="mock-side">
+            <div class="mock-nav on">≡ All downloads</div>
+            <div class="mock-nav">⬇ Downloading</div>
+            <div class="mock-nav">✓ Completed</div>
+            <div class="mock-nav">🎬 Media Studio</div>
+            <div class="mock-nav">🕸️ Site Spider</div>
+          </div>
+          <div class="mock-main">
+            <div class="mock-row">
+              <div>
+                <b>Ubuntu-24.04-Desktop-amd64.iso</b> <span style="color:var(--accent);font-size:12px">64x Turbo</span>
+                <div class="mock-prog"><i style="width:74%"></i></div>
+              </div>
+              <div style="text-align:right"><b style="color:var(--accent)">48.6 MB/s</b><div style="font-size:11.5px;color:var(--text2)">22s left</div></div>
+            </div>
+            <div class="mock-row">
+              <div>
+                <b>4K Documentary [Trimmed 01:10-03:45].mp4</b> <span style="color:#a855f7;font-size:12px">4K + SponsorBlock</span>
+                <div class="mock-prog"><i style="width:100%;background:#22c55e"></i></div>
+              </div>
+              <div style="text-align:right"><b style="color:var(--ok)">Completed ✓</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <h2 class="section-title">Built to Crush Every Download</h2>
+      <p class="section-sub">Every feature you expect from IDM and modern download managers — built natively for Windows with zero bloat.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3>64-Connection Dynamic Engine</h3>
+          <p>Splits files across up to 64 independent TCP/TLS connections with Dynamic Work-Stealing, crash-safe resume, and a live segment map.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎬</div>
+          <h3>4K/8K Video + Clip Trimmer</h3>
+          <p>Download from YouTube, TikTok, X, Instagram &amp; 1,800+ sites. Trim exact timestamps before downloading and strip ads with SponsorBlock.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌐</div>
+          <h3>Instant Chrome &amp; Edge Capture</h3>
+          <p>Auto-captures browser downloads with cookies &amp; referrer via native messaging, sniffs HLS/DASH streams, and intercepts magnet links.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎞️</div>
+          <h3>Built-in FFmpeg Media Studio</h3>
+          <p>Convert to MP3 320k / FLAC, compress large videos for Discord &amp; WhatsApp, create animated GIFs, mute, or trim locally.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🧲</div>
+          <h3>Fast BitTorrent &amp; Magnets</h3>
+          <p>Powered by aria2c with DHT, Peer Exchange, Turbo Trackers, selective file tree, and automatic idle port shutdown.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3>SHA-256 &amp; Multi-Hash Shield</h3>
+          <p>Verify downloaded files with MD5, SHA-1, SHA-256, and SHA-512 checksums, plus automatic Mark-of-the-Web SmartScreen safety.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="extension">
+      <h2 class="section-title">Connect Chrome, Edge or Brave in 10 Seconds</h2>
+      <p class="section-sub">After installing Mohamed Downloader, open Settings → Browser &amp; Defaults inside the app and click your browser.</p>
+      <div class="steps-box">
+        <div>
+          <div class="step-num">1</div>
+          <b>Install Mohamed Downloader</b>
+          <p style="color:var(--text2);font-size:13.5px;margin:4px 0 0">Run <code>MohamedDownloader-Setup.exe</code>. It automatically registers Native Messaging for Chrome, Edge &amp; Brave.</p>
+        </div>
+        <div>
+          <div class="step-num">2</div>
+          <b>Open Extensions Page</b>
+          <p style="color:var(--text2);font-size:13.5px;margin:4px 0 0">Click <b>Install in Chrome / Edge</b> in Settings, turn on <b>Developer mode</b>, and click <b>Load unpacked</b>.</p>
+        </div>
+        <div>
+          <div class="step-num">3</div>
+          <b>Paste Folder &amp; Enjoy</b>
+          <p style="color:var(--text2);font-size:13.5px;margin:4px 0 0">Press <code>Ctrl+V</code> &amp; Select Folder. Every download and video is now captured automatically!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <b>Mohamed Downloader</b> · Built by Mohamed Badawy · <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader" style="color:var(--accent);text-decoration:none">GitHub Repository</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -155,6 +155,7 @@ namespace MohamedDownloader
             var req = (HttpWebRequest)WebRequest.Create(url);
             req.Method = "GET";
             req.AllowAutoRedirect = false;
+            req.AutomaticDecompression = DecompressionMethods.None;
             req.Timeout = 15000;
             req.ReadWriteTimeout = 15000;
             req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
@@ -531,6 +532,8 @@ namespace MohamedDownloader
                 {
                     req = (HttpWebRequest)WebRequest.Create(_item.FinalUrl ?? _item.Url);
                     req.Method = "GET";
+                    req.AllowAutoRedirect = true;
+                    req.AutomaticDecompression = DecompressionMethods.None;
                     // Dedicated ConnectionGroupName forces an independent TCP connection per segment!
                     req.ConnectionGroupName = "md_seg_" + _item.Id + "_" + Interlocked.Increment(ref _connCounter);
                     req.KeepAlive = false;

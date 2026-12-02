@@ -112,11 +112,12 @@ namespace MohamedDownloader
         public bool SchedulerEnabled { get; set; }
         public string SchedulerStart { get; set; }
         public string SchedulerStop { get; set; }
+        public bool AutoStartCapture { get; set; }
         public string SortBy { get; set; }
 
         public AppSettings()
         {
-            Language = "ar";
+            Language = "en";
             Theme = "cyber";
             IconStyle = "liquid";
             DefaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
@@ -133,6 +134,7 @@ namespace MohamedDownloader
             SchedulerEnabled = false;
             SchedulerStart = "02:00";
             SchedulerStop = "08:00";
+            AutoStartCapture = true;
             SortBy = "newest";
         }
     }
@@ -205,7 +207,7 @@ namespace MohamedDownloader
 
     public static class AppPaths
     {
-        public static readonly string AppVersion = "2.0";
+        public static readonly string AppVersion = "2.1";
         public static readonly string RepoSlug = "mohamedbadawyp2-art/mohamed-downloader";
         public static readonly string NativeHostName = "com.mohamed.downloader";
         public static readonly string ExtensionId = "gmlcicdjdhhjendpmoedgmhfhegpebkk";

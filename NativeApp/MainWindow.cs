@@ -101,7 +101,8 @@ namespace MohamedDownloader
         public MainWindow(bool startMinimized, string[] startupArgs)
         {
             LoadSettingsAndDb();
-            UiTheme.Lang = _settings.Language;
+            _settings.Language = "en";
+            UiTheme.Lang = "en";
             UiTheme.Apply(_settings.Theme);
 
             _torrentMgr = new TorrentEngineManager(changed =>
@@ -509,21 +510,10 @@ namespace MohamedDownloader
             barRight.Children.Add(btnPauseAll);
 
             var btnWidget = UiTheme.CreateStyledButton("🧲", false, 34);
-            btnWidget.ToolTip = UiTheme.T("إظهار/إخفاء نافذة السحب العائمة (Drop Box)", "Toggle Floating Drop Box");
+            btnWidget.ToolTip = "Toggle Floating Drop Box";
             btnWidget.Margin = new Thickness(0, 0, 6, 0);
             btnWidget.Click += ToggleDropWidget;
             barRight.Children.Add(btnWidget);
-
-            var btnLang = UiTheme.CreateStyledButton(UiTheme.Lang == "ar" ? "EN" : "عربي", false, 34);
-            btnLang.Margin = new Thickness(0, 0, 6, 0);
-            btnLang.Click += (s, e) =>
-            {
-                _settings.Language = (_settings.Language == "ar" ? "en" : "ar");
-                UiTheme.Lang = _settings.Language;
-                SaveSettings();
-                RebuildEntireShell();
-            };
-            barRight.Children.Add(btnLang);
 
             var btnTheme = UiTheme.CreateStyledButton("🎨", false, 34);
             btnTheme.ToolTip = UiTheme.T("تبديل الثيم", "Switch Theme");
@@ -2077,15 +2067,45 @@ namespace MohamedDownloader
                     hdrs["User-Agent"] = Convert.ToString(d["userAgent"]);
 
                 string fn = d.ContainsKey("filename") ? Convert.ToString(d["filename"]) : "";
+                string singleUrl = d.ContainsKey("url") ? Convert.ToString(d["url"]) : "";
+                if (type == "capture" && _settings.AutoStartCapture && !string.IsNullOrEmpty(singleUrl))
+                {
+                    string kind = singleUrl.StartsWith("magnet:?", StringComparison.OrdinalIgnoreCase) || singleUrl.EndsWith(".torrent", StringComparison.OrdinalIgnoreCase)
+                        ? "torrent"
+                        : VideoEngine.IsVideoUrl(singleUrl) ? "video" : "file";
+                    string itemName = !string.IsNullOrEmpty(fn) ? fn : Path.GetFileName(singleUrl.Split('?')[0]);
+                    if (string.IsNullOrEmpty(itemName)) itemName = "download.bin";
+                    var di = new DownloadItem
+                    {
+                        Id = _nextId++,
+                        Url = singleUrl,
+                        Kind = kind,
+                        Name = FormatUtil.SanitizeFileName(itemName),
+                        CustomName = fn,
+                        SaveDir = _settings.CategoryFolders
+                            ? Path.Combine(_settings.DefaultDir, FormatUtil.GetCategoryFolderName(kind))
+                            : _settings.DefaultDir,
+                        Connections = _settings.DefaultConnections,
+                        AddedUnixMs = FormatUtil.NowMs(),
+                        Status = "queued",
+                        Headers = hdrs
+                    };
+                    _items.Insert(0, di);
+                    _dirtyDb = true;
+                    PumpQueue();
+                    RefreshView();
+                    _trayIcon.ShowBalloonTip(2000, "Mohamed Downloader", "Downloading from browser: " + di.Name, System.Windows.Forms.ToolTipIcon.Info);
+                    return;
+                }
                 if (d.ContainsKey("urls") && d["urls"] is System.Collections.ArrayList)
                 {
                     var list = new List<string>();
                     foreach (object u in (System.Collections.ArrayList)d["urls"]) list.Add(Convert.ToString(u));
                     OpenAddDialog(string.Join("\n", list.ToArray()), "", hdrs, fn);
                 }
-                else if (d.ContainsKey("url"))
+                else if (!string.IsNullOrEmpty(singleUrl))
                 {
-                    OpenAddDialog(Convert.ToString(d["url"]), "", hdrs, fn);
+                    OpenAddDialog(singleUrl, "", hdrs, fn);
                 }
             }
             catch { }
@@ -2211,6 +2231,11 @@ namespace MohamedDownloader
 
                 bool startMin = args != null && Array.Exists(args, x => x == "--minimized" || x == "--tray-wakeup");
                 var app = new Application();
+                app.DispatcherUnhandledException += (s, ex) =>
+                {
+                    try { File.AppendAllText(Path.Combine(AppPaths.DataDir, "crash.log"), DateTime.Now + " " + ex.Exception + "\r\n"); } catch { }
+                    ex.Handled = true;
+                };
                 var win = new MainWindow(startMin, args);
                 app.Run(win);
             }
