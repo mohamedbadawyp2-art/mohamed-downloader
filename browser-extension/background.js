@@ -10,7 +10,7 @@ async function native(msg) {
 }
 
 async function hostAlive(force) {
-  if (!force && Date.now() - alive.at < 45000) return alive.ok;
+  if (!force && alive.ok && Date.now() - alive.at < 30000) return true;
   try {
     const r = await native({ type: "ping" });
     alive = { ok: !!(r && r.ok), at: Date.now(), version: r && r.version };
