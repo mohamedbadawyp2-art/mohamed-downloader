@@ -3,557 +3,444 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mohamed Downloader — 64x Native Windows Download Manager</title>
-  <meta name="description" content="Download files up to 64x faster with zero-lock parallel I/O, grab 4K/8K videos with Clip Trimmer & SponsorBlock, and manage torrents natively on Windows 10/11.">
+  <title>Mohamed Downloader — Fast, Free Download Manager for Windows 11</title>
+  <meta name="description" content="Split files across up to 64 parallel connections, download 4K/8K videos with Clip Trimmer & SponsorBlock, convert media with FFmpeg Studio, and open torrents.">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <style>
     :root {
-      --bg: #04070f;
-      --bg-elev: rgba(13, 19, 34, 0.72);
-      --border: rgba(148, 163, 184, 0.14);
-      --border-hi: rgba(56, 189, 248, 0.48);
-      --text: #f8fafc;
-      --text2: #94a3b8;
-      --accent: #38bdf8;
-      --accent2: #818cf8;
-      --emerald: #22c55e;
+      --bg: #070a12;
+      --bg2: #0d121f;
+      --surface: #141a29;
+      --card: #1a2133;
+      --stroke: rgba(255, 255, 255, 0.08);
+      --stroke-hi: rgba(56, 189, 248, 0.45);
+      --text: #f3f4f6;
+      --text2: #9ca3af;
+      --text3: #6b7280;
+      --acc: #38bdf8;
+      --acc2: #6366f1;
+      --ok: #22c55e;
+      --warn: #f59e0b;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
-      line-height: 1.6;
-    }
-
-    /* Ambient Aurora + Particle Canvas */
-    #bgCanvas {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-    }
-    .aurora {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
       background:
-        radial-gradient(650px circle at 18% 8%, rgba(56, 189, 248, 0.16), transparent 60%),
-        radial-gradient(600px circle at 82% 14%, rgba(129, 140, 248, 0.16), transparent 60%),
-        radial-gradient(700px circle at 50% 85%, rgba(34, 197, 94, 0.08), transparent 65%);
-      filter: blur(20px);
+        radial-gradient(800px circle at 20% 0%, rgba(56, 189, 248, 0.13), transparent 60%),
+        radial-gradient(750px circle at 85% 8%, rgba(99, 102, 241, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
     }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-
-    /* Navbar */
+    /* Header */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(18px) saturate(160%);
-      background: rgba(4, 7, 15, 0.72);
-      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(18px);
+      background: rgba(7, 10, 18, 0.78);
+      border-bottom: 1px solid var(--stroke);
     }
-    .nav {
-      height: 70px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 800;
-      font-size: 18px;
-      letter-spacing: -0.3px;
-    }
-    .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.35);
-    }
-    .nav-links { display: flex; align-items: center; gap: 26px; }
-    .nav-links a:not(.btn) {
-      color: var(--text2);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      transition: color 0.15s;
-    }
-    .nav-links a:not(.btn):hover { color: var(--text); }
+    .nav { height: 68px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; font-weight: 800; font-size: 17px; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .links { display: flex; align-items: center; gap: 24px; }
+    .links a:not(.btn) { color: var(--text2); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .links a:not(.btn):hover { color: #fff; }
 
-    /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 13px 24px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 15px;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      background: rgba(17, 25, 42, 0.85);
-      color: var(--text);
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14.5px;
+      text-decoration: none; border: 1px solid var(--stroke); background: var(--surface); color: #fff;
+      transition: transform 0.15s, border-color 0.15s, filter 0.15s;
     }
-    .btn:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-hi);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--stroke-hi); }
     .btn.primary {
-      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
-      color: #030b14;
-      border: none;
-      box-shadow: 0 12px 36px rgba(56, 189, 248, 0.32);
-    }
-    .btn.primary:hover {
-      box-shadow: 0 16px 46px rgba(56, 189, 248, 0.5);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #030b14; border: none;
+      box-shadow: 0 12px 32px rgba(56, 189, 248, 0.28);
     }
 
     /* Hero */
-    .hero {
-      padding: 84px 0 44px;
-      text-align: center;
+    .hero { text-align: center; padding: 72px 0 36px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 99px;
+      background: rgba(56, 189, 248, 0.11); border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #7dd3fc; font-size: 12.5px; font-weight: 700; margin-bottom: 18px;
     }
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 15px;
-      border-radius: 99px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      color: #7dd3fc;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 22px;
-    }
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
-      animation: pulse 1.8s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-    }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
     .hero h1 {
-      font-size: clamp(38px, 6vw, 68px);
-      line-height: 1.04;
-      font-weight: 900;
-      letter-spacing: -1.8px;
-      margin: 0 0 20px;
-      background: linear-gradient(180deg, #ffffff 30%, #93c5fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: clamp(36px, 5.5vw, 62px); line-height: 1.06; font-weight: 900; letter-spacing: -1.5px; margin: 0 0 18px;
+      background: linear-gradient(180deg, #fff 35%, #93c5fd 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .hero p {
-      max-width: 700px;
-      margin: 0 auto 32px;
-      font-size: 18.5px;
-      color: var(--text2);
-    }
-    .cta-row {
-      display: flex;
-      gap: 14px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .trust-strip {
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      flex-wrap: wrap;
-      margin-top: 22px;
-      font-size: 13px;
-      color: var(--text2);
-    }
-    .trust-strip span b { color: var(--text); }
+    .hero p { max-width: 680px; margin: 0 auto 28px; font-size: 17.5px; color: var(--text2); }
+    .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .meta { margin-top: 16px; font-size: 13px; color: var(--text2); }
 
-    /* Real App 3D Screenshot Showcase */
-    .showcase-wrap {
-      position: relative;
-      margin: 54px auto 24px;
-      max-width: 1040px;
-      perspective: 1400px;
-    }
-    .showcase-glow {
-      position: absolute;
-      inset: -24px;
-      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.28), rgba(99, 102, 241, 0.12), transparent 72%);
-      filter: blur(36px);
-      z-index: -1;
-    }
-    .app-frame {
-      border-radius: 18px;
-      padding: 8px;
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.45), rgba(148, 163, 184, 0.12), rgba(99, 102, 241, 0.4));
-      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.85);
-      transform: rotateX(4deg);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .app-frame:hover { transform: rotateX(0deg) scale(1.01); }
-    .app-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
+    /* ULTRA-CRISP VECTOR APP WINDOW (ZERO BLURRY PNG!) */
+    .app-window {
+      margin: 46px auto 20px;
+      max-width: 1060px;
       border-radius: 12px;
-      background: #0f1219;
-    }
-    .float-tag {
-      position: absolute;
-      background: rgba(11, 16, 29, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .ft-left { bottom: 26px; left: -18px; }
-    .ft-right { top: 26px; right: -18px; }
-
-    /* Speed Benchmark Strip */
-    .bench-box {
-      margin: 72px auto;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 32px;
-      backdrop-filter: blur(16px);
-    }
-    .bench-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 32px;
-      align-items: center;
-    }
-    .bar-row { margin-bottom: 16px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
-    .bar-track { height: 12px; border-radius: 99px; background: rgba(148, 163, 184, 0.12); overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; }
-
-    /* Bento Grid */
-    .section { padding: 56px 0; }
-    .sec-title {
-      text-align: center;
-      font-size: clamp(28px, 4vw, 40px);
-      font-weight: 900;
-      letter-spacing: -0.8px;
-      margin: 0 0 10px;
-    }
-    .sec-sub {
-      text-align: center;
-      color: var(--text2);
-      max-width: 600px;
-      margin: 0 auto 40px;
-      font-size: 16px;
-    }
-    .bento {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    .bento-card {
-      position: relative;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px;
+      background: #1c1e24;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.8), 0 0 60px rgba(56, 189, 248, 0.14);
       overflow: hidden;
-      transition: border-color 0.2s, transform 0.2s;
+      text-align: left;
+      font-size: 13px;
+      user-select: none;
     }
-    .bento-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.12), transparent 65%);
-      opacity: 0;
-      transition: opacity 0.25s;
-      pointer-events: none;
+    .win-titlebar {
+      height: 36px; background: #14161b; border-bottom: 1px solid var(--stroke);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
     }
-    .bento-card:hover::before { opacity: 1; }
-    .bento-card:hover { border-color: var(--border-hi); transform: translateY(-3px); }
-    .bento-card.span2 { grid-column: span 2; }
-    .icon-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      margin-bottom: 14px;
-    }
-    .bento-card h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
-    .bento-card p { margin: 0; color: var(--text2); font-size: 14.5px; }
+    .win-title-l { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text); }
+    .win-title-l img { width: 18px; height: 18px; border-radius: 4px; }
+    .win-cap { display: flex; gap: 14px; color: var(--text2); font-size: 12px; padding-right: 4px; }
+    .win-shell { display: grid; grid-template-columns: 230px 1fr; min-height: 510px; }
 
-    /* Extension Steps */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+    /* App Sidebar */
+    .win-side {
+      background: #17191f; border-right: 1px solid var(--stroke);
+      padding: 12px; display: flex; flex-direction: column; gap: 4px;
     }
-    .step-card {
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
+    .win-brand { display: flex; align-items: center; gap: 10px; padding: 2px 4px 10px; }
+    .win-brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .win-brand b { display: block; font-size: 13.5px; color: #fff; }
+    .win-brand small { font-size: 11px; color: var(--text2); }
+    .win-new {
+      height: 36px; border-radius: 7px; background: #60cdff; color: #04131e;
+      font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px;
     }
-    .step-num {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      color: #030b14;
-      font-weight: 900;
-      display: grid;
-      place-items: center;
-      margin-bottom: 12px;
+    .w-nav {
+      display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px;
+      color: var(--text2); font-size: 12.5px; cursor: pointer; border-left: 2px solid transparent;
     }
-    code {
-      background: rgba(56, 189, 248, 0.12);
-      color: #7dd3fc;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-family: Consolas, monospace;
-      font-size: 12.5px;
+    .w-nav:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+    .w-nav.on { background: rgba(255, 255, 255, 0.08); color: #fff; font-weight: 600; border-left-color: #60cdff; }
+    .w-nav .cnt { margin-left: auto; font-size: 11px; color: var(--text2); }
+    .w-nav.on .cnt { background: #60cdff; color: #04131e; font-weight: 700; padding: 0 6px; border-radius: 99px; }
+    .w-sec { font-size: 10.5px; color: var(--text3); font-weight: 700; padding: 10px 10px 2px; text-transform: uppercase; letter-spacing: .5px; }
+    .w-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Speed Card */
+    .w-speedcard {
+      margin-top: auto; background: #20232b; border: 1px solid var(--stroke);
+      border-radius: 8px; padding: 10px;
     }
+    .w-spd-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .w-spd-val { font-size: 17px; font-weight: 800; color: #fff; }
+    .w-spd-pk { font-size: 10.5px; color: var(--text3); }
+    .w-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .w-chip {
+      background: #282c36; border: 1px solid var(--stroke); border-radius: 6px;
+      text-align: center; padding: 4px; font-size: 11px; color: var(--text2);
+    }
+
+    /* App Main Area */
+    .win-main { background: #1e2027; display: flex; flex-direction: column; }
+    .win-bar {
+      display: flex; align-items: center; gap: 8px; padding: 14px 18px 10px;
+    }
+    .win-bar h2 { margin: 0; font-size: 19px; font-weight: 800; margin-right: auto; }
+    .win-search {
+      width: 210px; height: 32px; background: #14161c; border: 1px solid var(--stroke);
+      border-radius: 6px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 9px; color: var(--text3); font-size: 12px;
+    }
+    .win-search kbd { background: #252832; padding: 1px 5px; border-radius: 4px; font-size: 10px; }
+    .win-btn {
+      height: 32px; padding: 0 11px; border-radius: 6px; background: #272a34;
+      border: 1px solid var(--stroke); color: var(--text); font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .win-list { padding: 4px 18px 14px; display: flex; flex-direction: column; gap: 7px; }
+    .win-ghead { font-size: 11.5px; font-weight: 600; color: var(--text2); padding: 2px 0 2px; }
+    .w-row {
+      display: grid; grid-template-columns: 36px 1fr 78px 72px 44px;
+      align-items: center; gap: 12px;
+      background: #252831; border: 1px solid var(--stroke); border-radius: 8px; padding: 9px 12px;
+    }
+    .w-row:hover { background: #2b2f3a; }
+    .w-ico {
+      width: 32px; height: 38px; border-radius: 6px; position: relative; overflow: hidden;
+      display: grid; place-items: center; font-size: 9px; font-weight: 800; color: #fff;
+    }
+    .w-ico .fill { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0.85; }
+    .w-ico span { position: relative; z-index: 1; }
+    .w-l1 { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+    .w-name { font-weight: 600; font-size: 13px; color: #fff; }
+    .w-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+    .w-badge.q { background: rgba(96, 205, 255, 0.14); color: #60cdff; border: 1px solid rgba(96, 205, 255, 0.25); }
+    .w-badge.ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .w-badge.ps { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .w-track { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 4px; }
+    .w-fill { height: 100%; border-radius: 99px; background: #60cdff; }
+    .w-meta { font-size: 11.5px; color: var(--text2); }
+    .w-spd { text-align: right; font-weight: 700; color: #60cdff; font-size: 12.5px; }
+    .w-eta { text-align: right; color: var(--text2); font-size: 11.5px; }
+    .w-pct { text-align: right; font-weight: 700; color: #fff; font-size: 12px; }
+
+    .win-foot {
+      height: 28px; background: #14161b; border-top: 1px solid var(--stroke);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+      font-size: 11px; color: var(--text2);
+    }
+
+    /* Sections */
+    .section { padding: 64px 0; }
+    .sec-h { text-align: center; font-size: 32px; font-weight: 900; margin: 0 0 8px; }
+    .sec-p { text-align: center; color: var(--text2); max-width: 600px; margin: 0 auto 38px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .fcard {
+      background: var(--surface); border: 1px solid var(--stroke); border-radius: 14px; padding: 24px;
+      transition: border-color .16s, transform .16s;
+    }
+    .fcard:hover { border-color: var(--stroke-hi); transform: translateY(-2px); }
+    .fcard h3 { margin: 8px 0 6px; font-size: 17.5px; }
+    .fcard p { margin: 0; color: var(--text2); font-size: 14px; }
+    code { background: rgba(56,189,248,.12); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
 
     footer {
-      border-top: 1px solid var(--border);
-      padding: 34px 0;
-      text-align: center;
-      color: var(--text2);
-      font-size: 14px;
-      margin-top: 64px;
+      border-top: 1px solid var(--stroke); padding: 30px 0; text-align: center; color: var(--text2); font-size: 13.5px;
     }
-
-    @media (max-width: 900px) {
-      .bento, .steps-grid, .bench-grid { grid-template-columns: 1fr; }
-      .bento-card.span2 { grid-column: span 1; }
-      .float-tag { display: none; }
-      .nav-links a:not(.btn) { display: none; }
-    }
+    footer a { color: var(--acc); text-decoration: none; margin: 0 8px; }
+    @media (max-width: 820px) { .win-shell { grid-template-columns: 1fr; } .win-side { display: none; } .links a:not(.btn) { display: none; } }
   </style>
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
-  <div class="aurora"></div>
-
   <header>
-    <div class="container nav">
-      <a href="#" class="brand">
-        <img src="assets/logo.png" alt="Mohamed Downloader Logo">
-        <span>Mohamed Downloader</span>
-      </a>
-      <nav class="nav-links">
+    <div class="wrap nav">
+      <a href="#" class="brand"><img src="assets/logo.png" alt="Logo"><span>Mohamed Downloader</span></a>
+      <div class="links">
         <a href="#features">Features</a>
-        <a href="#speed">Benchmark</a>
         <a href="#extension">Browser Extension</a>
+        <a href="privacy.html">Privacy &amp; Terms</a>
         <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader" target="_blank">GitHub</a>
-        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader-2.0-Setup.exe" class="btn primary" style="padding:9px 18px;font-size:13.5px">⬇ Download Setup</a>
-      </nav>
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader-2.0-Setup.exe" class="btn primary" style="padding:8px 16px;font-size:13.5px">⬇ Download</a>
+      </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="wrap">
     <section class="hero">
-      <div class="live-pill"><span class="pulse-dot"></span> v2.1 Native Windows Desktop · 64x Zero-Lock Engine</div>
-      <h1>Download Everything at<br>Unstoppable Speed.</h1>
-      <p>A 100% native DirectX WPF Windows download manager engineered for maximum bandwidth — 64 parallel connections, 4K/8K YouTube Clip Trimmer &amp; SponsorBlock, built-in FFmpeg Studio, and instant Chrome capture.</p>
-
-      <div class="cta-row">
-        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader-2.0-Setup.exe" class="btn primary">⬇ Download Installer (.exe) — Free</a>
-        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader.exe" class="btn">📦 Portable .exe (216 KB)</a>
-        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader" class="btn" target="_blank">⭐ Star on GitHub</a>
+      <div class="pill"><span class="dot-live"></span> Version 2.1 · Native Windows 10/11 App</div>
+      <h1>Fast, Free Download Manager<br>Built for Windows 11.</h1>
+      <p>Split files across up to 64 zero-lock connections, save 4K/8K videos with Clip Trimmer &amp; SponsorBlock, convert media in FFmpeg Studio, and capture Chrome downloads automatically.</p>
+      <div class="cta">
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader-2.0-Setup.exe" class="btn primary">⬇ Download MohamedDownloader-Setup.exe</a>
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/latest/download/MohamedDownloader.exe" class="btn">📦 Portable .exe</a>
+        <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader" class="btn" target="_blank">⭐ Source on GitHub</a>
       </div>
+      <div class="meta">Free &amp; open source · No admin rights required · SHA-256 verified components · Microsoft Store ready</div>
 
-      <div class="trust-strip">
-        <span>✓ <b>Windows 10 &amp; 11</b> (x64 Native)</span>
-        <span>✓ <b>Zero Localhost / Web Bloat</b></span>
-        <span>✓ <b>SHA-256 Verified</b> Components</span>
-        <span>✓ <b>Microsoft Store</b> MSIX Ready</span>
-      </div>
-
-      <!-- REAL SCREENSHOT SHOWCASE -->
-      <div class="showcase-wrap">
-        <div class="showcase-glow"></div>
-        <div class="app-frame">
-          <img src="assets/app-main.png" alt="Mohamed Downloader Native Windows 11 App Screenshot">
+      <!-- RAZOR-SHARP INTERACTIVE VECTOR APP WINDOW -->
+      <div class="app-window">
+        <div class="win-titlebar">
+          <div class="win-title-l"><img src="assets/logo.png" alt=""><span>Mohamed Downloader</span><span style="color:#60cdff;font-size:11px">v2.1 Native</span></div>
+          <div class="win-cap"><span>—</span><span>▢</span><span>✕</span></div>
         </div>
-      </div>
-    </section>
+        <div class="win-shell">
+          <aside class="win-side">
+            <div class="win-brand"><img src="assets/logo.png" alt=""><div><b>Mohamed Downloader</b><small>Version 2.1 · 64x Engine</small></div></div>
+            <div class="win-new">+ New download</div>
+            <div class="w-nav on" data-f="all"><span>≡</span><span>All downloads</span><span class="cnt">8</span></div>
+            <div class="w-nav" data-f="downloading"><span>⬇</span><span>Downloading</span><span class="cnt">2</span></div>
+            <div class="w-nav" data-f="completed"><span>✓</span><span>Completed</span><span class="cnt">5</span></div>
+            <div class="w-nav" data-f="paused"><span>❚❚</span><span>Paused</span><span class="cnt">1</span></div>
+            <div class="w-nav" data-f="failed"><span>⚠</span><span>Failed</span></div>
 
-    <section class="bench-box" id="speed">
-      <div class="bench-grid">
-        <div>
-          <h2 style="margin:0 0 10px;font-size:28px;font-weight:900">Why 64x Zero-Lock Beats Browsers</h2>
-          <p style="margin:0;color:var(--text2);font-size:15px">Browsers open 1 connection per download. Mohamed Downloader launches up to <b>64 independent TCP/TLS streams</b> in 0ms (`ThreadPool.SetMinThreads`), writes each chunk directly to disk with zero lock contention, and splits slow segments dynamically.</p>
+            <div class="w-sec">Categories</div>
+            <div class="w-nav"><span class="w-dot" style="background:#8b5cf6"></span><span>Video</span><span class="cnt">2</span></div>
+            <div class="w-nav"><span class="w-dot" style="background:#ec4899"></span><span>Music</span><span class="cnt">1</span></div>
+            <div class="w-nav"><span class="w-dot" style="background:#0ea5e9"></span><span>Documents</span><span class="cnt">2</span></div>
+            <div class="w-nav"><span class="w-dot" style="background:#f97316"></span><span>Compressed</span><span class="cnt">1</span></div>
+            <div class="w-nav"><span class="w-dot" style="background:#22c55e"></span><span>Programs</span><span class="cnt">1</span></div>
+
+            <div class="w-speedcard">
+              <div class="w-spd-top"><span class="w-spd-val" id="liveSpd">56.4 MB/s</span><span class="w-spd-pk">Peak 84.0 MB/s</span></div>
+              <svg viewBox="0 0 200 44" style="width:100%;height:42px;margin:4px 0">
+                <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60cdff" stop-opacity="0.38"/><stop offset="100%" stop-color="#60cdff" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="14" x2="200" y2="14" stroke="rgba(255,255,255,0.06)"/>
+                <line x1="0" y1="28" x2="200" y2="28" stroke="rgba(255,255,255,0.06)"/>
+                <path d="M0 38 C25 32,40 16,65 22 C85 27,100 8,125 14 C145 18,165 6,196 15 L196 44 L0 44 Z" fill="url(#sg)"/>
+                <path d="M0 38 C25 32,40 16,65 22 C85 27,100 8,125 14 C145 18,165 6,196 15" fill="none" stroke="#60cdff" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="196" cy="15" r="3" fill="#60cdff"/>
+              </svg>
+              <div class="w-chips"><div class="w-chip">⚡ No limit</div><div class="w-chip">⏻ When done</div></div>
+            </div>
+          </aside>
+
+          <div class="win-main">
+            <div class="win-bar">
+              <h2>All downloads</h2>
+              <div class="win-search"><span>🔍 Search downloads</span><kbd>Ctrl F</kbd></div>
+              <div class="win-btn">⇅</div>
+              <div class="win-btn">▶ Resume all</div>
+              <div class="win-btn">❚❚ Pause all</div>
+              <div class="win-btn">⚙️</div>
+            </div>
+
+            <div class="win-list" id="mockRows">
+              <div class="win-ghead">Today 8</div>
+
+              <div class="w-row" data-st="downloading">
+                <div class="w-ico" style="background:rgba(99,102,241,0.22);border:1px solid #6366f1"><div class="fill" style="height:45%;background:#6366f1"></div><span>ISO</span></div>
+                <div>
+                  <div class="w-l1"><span class="w-name">Ubuntu-24.04.1-Desktop-amd64.iso</span><span class="w-badge q">64x</span></div>
+                  <div class="w-track"><div class="w-fill" style="width:45%"></div></div>
+                  <div class="w-meta">2.43 GB of 5.40 GB · 64/64 connections</div>
+                </div>
+                <div class="w-spd">32.4 MB/s</div><div class="w-eta">1m 32s left</div><div class="w-pct">45%</div>
+              </div>
+
+              <div class="w-row" data-st="downloading">
+                <div class="w-ico" style="background:rgba(139,92,246,0.22);border:1px solid #8b5cf6"><div class="fill" style="height:58%;background:#8b5cf6"></div><span>MP4</span></div>
+                <div>
+                  <div class="w-l1"><span class="w-name">Cairo-Skyline-Cinematic-4K.mp4</span><span class="w-badge q">4K</span></div>
+                  <div class="w-track"><div class="w-fill" style="width:58%"></div></div>
+                  <div class="w-meta">2.27 GB of 3.91 GB · 64/64 connections</div>
+                </div>
+                <div class="w-spd">24.0 MB/s</div><div class="w-eta">1m 08s left</div><div class="w-pct">58%</div>
+              </div>
+
+              <div class="w-row" data-st="paused">
+                <div class="w-ico" style="background:rgba(236,72,153,0.22);border:1px solid #ec4899"><div class="fill" style="height:18%;background:#ec4899"></div><span>FLAC</span></div>
+                <div>
+                  <div class="w-l1"><span class="w-name">Studio-Sessions-Vol2.flac</span><span class="w-badge ps">Paused</span></div>
+                  <div class="w-track"><div class="w-fill" style="width:18%;background:#fbbf24"></div></div>
+                  <div class="w-meta">201 MB of 1.09 GB · 18%</div>
+                </div>
+                <div class="w-spd"></div><div class="w-eta"></div><div class="w-pct" style="color:var(--text2)">18%</div>
+              </div>
+
+              <div class="w-row" data-st="completed">
+                <div class="w-ico" style="background:#7c3aed"><span>TOR</span></div>
+                <div>
+                  <div class="w-l1"><span class="w-name">Open Data Archive 2026</span><span class="w-badge q">Torrent</span><span class="w-badge ok">Completed</span></div>
+                  <div class="w-meta">3.32 GB</div>
+                </div>
+                <div class="w-spd"></div><div class="w-eta">2:30 PM</div><div class="w-pct"></div>
+              </div>
+
+              <div class="w-row" data-st="completed">
+                <div class="w-ico" style="background:#ea580c"><span>ZIP</span></div>
+                <div>
+                  <div class="w-l1"><span class="w-name">Design-Assets-2026.zip</span><span class="w-badge q">64x</span><span class="w-badge ok">Completed</span></div>
+                  <div class="w-meta">1.71 GB</div>
+                </div>
+                <div class="w-spd"></div><div class="w-eta">2:05 PM</div><div class="w-pct"></div>
+              </div>
+
+              <div class="w-row" data-st="completed">
+                <div class="w-ico" style="background:#0284c7"><span>PDF</span></div>
+                <div>
+                  <div class="w-l1"><span class="w-name">System-Architecture-v2.pdf</span><span class="w-badge ok">Completed</span></div>
+                  <div class="w-meta">13.8 MB</div>
+                </div>
+                <div class="w-spd"></div><div class="w-eta">1:45 PM</div><div class="w-pct"></div>
+              </div>
+
+              <div class="w-row" data-st="completed">
+                <div class="w-ico" style="background:#16a34a"><span>EXE</span></div>
+                <div>
+                  <div class="w-l1"><span class="w-name">MohamedDownloader-2.0-Setup.exe</span><span class="w-badge ok">Completed</span></div>
+                  <div class="w-meta">169 KB</div>
+                </div>
+                <div class="w-spd"></div><div class="w-eta">1:12 PM</div><div class="w-pct"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div>
-          <div class="bar-row">
-            <div class="bar-head"><span style="color:#38bdf8">⚡ Mohamed Downloader (64x Zero-Lock)</span><span style="color:#22c55e">Max Bandwidth</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#38bdf8,#22c55e)"></div></div>
-          </div>
-          <div class="bar-row">
-            <div class="bar-head"><span style="color:var(--text2)">Classic Download Managers (16x-32x)</span><span>~58%</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:58%;background:#6366f1"></div></div>
-          </div>
-          <div class="bar-row" style="margin-bottom:0">
-            <div class="bar-head"><span style="color:var(--text2)">Standard Browser (1x Connection)</span><span>~14%</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:14%;background:#475569"></div></div>
-          </div>
+        <div class="win-foot">
+          <span>2 downloading · 0 queued · 5 completed</span>
+          <span>Saving to C:\Users\mobad\Downloads · <span style="color:#4ade80">● Protected (SHA-256)</span></span>
         </div>
       </div>
     </section>
 
     <section class="section" id="features">
-      <h2 class="sec-title">Everything You Need. Zero Bloat.</h2>
-      <p class="sec-sub">Engineered to match and surpass classic downloaders with native speed and modern power tools.</p>
-
-      <div class="bento">
-        <div class="bento-card span2">
-          <div class="icon-badge">⚡</div>
-          <h3>64-Connection Dynamic Work-Stealing Engine</h3>
-          <p>Each segment uses an independent TCP/TLS connection group (`UseNagleAlgorithm = false`, `256 KB` direct-to-disk buffers) so HTTP/2 servers never throttle all parts onto one socket. When a connection finishes early, it splits the largest remaining segment in half.</p>
+      <h2 class="sec-h">Why Mohamed Downloader?</h2>
+      <p class="sec-p">Every feature of modern download managers, engineered natively in Windows WPF with zero webview bloat.</p>
+      <div class="grid3">
+        <div class="fcard">
+          <div style="font-size:26px">⚡</div>
+          <h3>64x Zero-Lock File Engine</h3>
+          <p>Parallel direct-to-disk streams with 256 KB buffers, TCP NoDelay, Dynamic Work-Stealing, and crash-safe resume.</p>
         </div>
-        <div class="bento-card">
-          <div class="icon-badge">✂️</div>
-          <h3>YouTube Clip Trimmer + SponsorBlock</h3>
-          <p>Download only the exact minutes you need (`00:01:10` → `00:03:45`) in 4K/8K, or strip sponsored segments automatically before saving.</p>
+        <div class="fcard">
+          <div style="font-size:26px">✂️</div>
+          <h3>4K/8K Video + Clip Trimmer</h3>
+          <p>Download from YouTube &amp; 1,800+ sites, trim exact timestamps (<code>00:01:10</code>–<code>00:03:45</code>), and auto-skip sponsors via SponsorBlock.</p>
         </div>
-        <div class="bento-card">
-          <div class="icon-badge">🌐</div>
-          <h3>Instant Chrome &amp; Edge Capture</h3>
-          <p>Communicates via pure `stdio` Native Messaging. Intercepts downloads with cookies &amp; referrer, detects HLS/DASH streams, and grabs `magnet:` links.</p>
+        <div class="fcard">
+          <div style="font-size:26px">🌐</div>
+          <h3>Chrome &amp; Edge Native Capture</h3>
+          <p>Takes over browser downloads automatically via <code>stdio</code> Native Messaging with cookies and referrer, plus HLS/DASH stream detection.</p>
         </div>
-        <div class="bento-card">
-          <div class="icon-badge">🎬</div>
+        <div class="fcard">
+          <div style="font-size:26px">🎬</div>
           <h3>Built-in FFmpeg Media Studio</h3>
-          <p>Convert videos to MP3 320k or FLAC, compress huge clips for Discord/WhatsApp, create animated GIFs, mute audio, or trim locally.</p>
+          <p>Convert to MP3 320k / FLAC / WAV, compress large videos, create animated GIFs, mute audio, or trim locally.</p>
         </div>
-        <div class="bento-card">
-          <div class="icon-badge">🧲</div>
-          <h3>BitTorrent + Turbo Trackers</h3>
-          <p>Powered by aria2c with DHT, Peer Exchange, pre-loaded high-uptime trackers, selective `.torrent` file tree, and auto-closing idle ports.</p>
+        <div class="fcard">
+          <div style="font-size:26px">🧲</div>
+          <h3>Torrents &amp; Magnet Links</h3>
+          <p>Powered by aria2c with DHT, PEX, pre-loaded Turbo Trackers, selective file tree, and auto-closing idle ports.</p>
         </div>
-        <div class="bento-card">
-          <div class="icon-badge">🕸️</div>
-          <h3>Site Link Spider &amp; Batch Range</h3>
-          <p>Scan any webpage to grab all videos, PDFs, and archives at once — or expand patterns like <code>ep-[01-24].mp4</code>.</p>
-        </div>
-        <div class="bento-card span2">
-          <div class="icon-badge">🛡️</div>
-          <h3>Multi-Hash Integrity Shield &amp; SmartScreen Safety</h3>
-          <p>Verify any completed download against published <b>MD5, SHA-1, SHA-256, or SHA-512</b> checksums in one click. Every file receives a Windows Mark-of-the-Web tag, and all engine components are SHA-256 verified.</p>
+        <div class="fcard">
+          <div style="font-size:26px">🛡️</div>
+          <h3>SHA-256 &amp; Multi-Hash Shield</h3>
+          <p>Verify MD5, SHA-1, SHA-256, and SHA-512 checksums in-app. Mark-of-the-Web keeps SmartScreen active on every download.</p>
         </div>
       </div>
     </section>
 
     <section class="section" id="extension">
-      <h2 class="sec-title">Connect Chrome, Edge or Brave in 10 Seconds</h2>
-      <p class="sec-sub">Automatic native messaging host registration is built right into the installer.</p>
-
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-num">1</div>
-          <h3 style="margin:0 0 6px">Run Setup</h3>
-          <p style="margin:0;color:var(--text2);font-size:14px">Install <b>MohamedDownloader-2.0-Setup.exe</b>. It registers <code>com.mohamed.downloader</code> for Chrome, Edge &amp; Brave automatically.</p>
+      <h2 class="sec-h">Browser Extension Setup (10 Seconds)</h2>
+      <p class="sec-p">The setup automatically registers Chrome, Edge, and Brave Native Messaging.</p>
+      <div class="grid3">
+        <div class="fcard">
+          <h3>1. Install Mohamed Downloader</h3>
+          <p>Run <code>MohamedDownloader-2.0-Setup.exe</code> and leave the browser integration checkbox enabled.</p>
         </div>
-        <div class="step-card">
-          <div class="step-num">2</div>
-          <h3 style="margin:0 0 6px">Open Settings → Browser</h3>
-          <p style="margin:0;color:var(--text2);font-size:14px">Click <b>Install in Google Chrome</b> inside the app. It copies the extension path and opens <code>chrome://extensions</code>.</p>
+        <div class="fcard">
+          <h3>2. Open Settings → Browser</h3>
+          <p>Click <b>Install in Google Chrome</b> (or Edge) inside the app to copy the extension folder and open <code>chrome://extensions</code>.</p>
         </div>
-        <div class="step-card">
-          <div class="step-num">3</div>
-          <h3 style="margin:0 0 6px">Load Unpacked &amp; Go</h3>
-          <p style="margin:0;color:var(--text2);font-size:14px">Enable <b>Developer mode</b> → click <b>Load unpacked</b> → press <code>Ctrl+V</code> → <b>Select Folder</b>. Every download now shoots straight into Mohamed Downloader!</p>
+        <div class="fcard">
+          <h3>3. Load Unpacked</h3>
+          <p>Turn on <b>Developer mode</b> → click <b>Load unpacked</b> → press <code>Ctrl+V</code> → <b>Select Folder</b>.</p>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="container">
-      <img src="assets/logo.png" alt="" style="width:22px;height:22px;vertical-align:middle;border-radius:5px;margin-right:6px">
-      <b>Mohamed Downloader 2.1</b> · Built by Mohamed Badawy ·
-      <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader" style="color:var(--accent);text-decoration:none">GitHub</a> ·
-      <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/tag/v2.1" style="color:var(--accent);text-decoration:none">Releases</a>
+    <div class="wrap">
+      <b>Mohamed Downloader</b> · Built by Mohamed Badawy ·
+      <a href="privacy.html">Privacy Policy &amp; Terms</a> ·
+      <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader" target="_blank">GitHub</a> ·
+      <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/releases/tag/v2.1" target="_blank">Releases</a>
     </div>
   </footer>
 
   <script>
-    // Bento spotlight mouse tracker
-    document.querySelectorAll(".bento-card").forEach(card => {
-      card.addEventListener("mousemove", e => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
-        card.style.setProperty("--my", (e.clientY - r.top) + "px");
+    // Interactive sidebar filter inside the live app preview!
+    document.querySelectorAll(".w-nav[data-f]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".w-nav[data-f]").forEach(b => b.classList.remove("on"));
+        btn.classList.add("on");
+        const f = btn.dataset.f;
+        document.querySelectorAll("#mockRows .w-row").forEach(row => {
+          row.style.display = (f === "all" || row.dataset.st === f) ? "grid" : "none";
+        });
       });
     });
-
-    // Subtle animated star/node particle background
-    const c = document.getElementById("bgCanvas"), ctx = c.getContext("2d");
-    let w, h, pts = [];
-    function resize() {
-      w = c.width = window.innerWidth;
-      h = c.height = window.innerHeight;
-      pts = Array.from({ length: 42 }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.35,
-        r: Math.random() * 1.6 + 0.6
-      }));
-    }
-    window.addEventListener("resize", resize);
-    resize();
-    function tick() {
-      ctx.clearRect(0, 0, w, h);
-      for (const p of pts) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > w) p.vx *= -1;
-        if (p.y < 0 || p.y > h) p.vy *= -1;
-        ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-      }
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
-          const d = Math.hypot(dx, dy);
-          if (d < 135) {
-            ctx.strokeStyle = `rgba(99, 102, 241, ${(1 - d / 135) * 0.14})`;
-            ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(tick);
-    }
-    tick();
   </script>
 </body>
 </html>

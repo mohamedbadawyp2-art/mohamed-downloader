@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy &amp; Terms — Mohamed Downloader</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <style>
+    :root { --bg:#070b14; --card:#101726; --border:rgba(148,163,184,.16); --text:#f1f5f9; --text2:#94a3b8; --accent:#38bdf8; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; line-height:1.7; }
+    .wrap { max-width:860px; margin:0 auto; padding:42px 24px 64px; }
+    a { color:var(--accent); text-decoration:none; }
+    .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:32px; padding-bottom:18px; border-bottom:1px solid var(--border); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px; margin-bottom:20px; }
+    h1 { margin:0 0 8px; font-size:32px; }
+    h2 { margin:24px 0 8px; font-size:19px; color:#fff; }
+    p, li { color:var(--text2); font-size:15px; }
+    ul { padding-left:20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a href="index.html" style="font-weight:800;font-size:17px;color:#fff">← Back to Mohamed Downloader</a>
+      <span style="color:var(--text2);font-size:13px">Effective: December 2, 2026</span>
+    </div>
+
+    <div class="card">
+      <h1>Privacy Policy</h1>
+      <p>Mohamed Downloader ("the App") and its companion browser extension are designed with strict local-first privacy. We do not collect, sell, rent, or transmit your personal data, browsing history, or download list to any external server.</p>
+
+      <h2>1. Data Stored Locally on Your Device</h2>
+      <ul>
+        <li><b>Download History &amp; Settings:</b> Stored exclusively on your Windows PC under <code>%LOCALAPPDATA%\MohamedDownloader</code>.</li>
+        <li><b>Browser Extension &amp; Cookies:</b> When you initiate a download in Chrome, Edge, or Brave, the extension reads only the cookies and referrer required for that specific download URL and passes them directly to your local <code>MohamedDownloader.exe</code> via Windows Chrome Native Messaging (<code>stdio</code>). Cookies are never logged to disk or sent to third parties, and are automatically stripped on cross-domain redirects.</li>
+      </ul>
+
+      <h2>2. Network Connections</h2>
+      <ul>
+        <li>The App connects only to the file, video, or torrent URLs you explicitly choose to download.</li>
+        <li>When checking for app or component updates (<code>yt-dlp</code>, <code>FFmpeg</code>, <code>Deno</code>, <code>aria2</code>), the App connects directly to official GitHub Releases and verifies SHA-256 checksums before execution.</li>
+        <li>No analytics, telemetry, crash-reporting beacons, or advertising SDKs are included.</li>
+      </ul>
+
+      <h2>3. Security &amp; Integrity</h2>
+      <ul>
+        <li>Downloaded files are tagged with Windows Mark-of-the-Web (<code>Zone.Identifier</code>) so Windows SmartScreen can inspect executables as expected.</li>
+        <li>BitTorrent/aria2 RPC runs strictly on loopback <code>127.0.0.1</code> with a random per-session secret and automatically shuts down after 2 minutes of idle time.</li>
+      </ul>
+
+      <h2>4. Terms of Use</h2>
+      <p>Mohamed Downloader is provided free of charge ("as is") for lawful personal and professional downloading. You are responsible for ensuring you have the right to download content from third-party websites.</p>
+
+      <h2>5. Contact</h2>
+      <p>For support, security reports, or Microsoft Store inquiries, please open an issue on <a href="https://github.com/mohamedbadawyp2-art/mohamed-downloader/issues" target="_blank">GitHub Issues</a>.</p>
+    </div>
+  </div>
+</body>
+</html>
